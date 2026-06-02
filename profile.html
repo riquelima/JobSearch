@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Conta - Perfil</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #ddd6f0;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .phone {
+      width: 375px;
+      min-height: 812px;
+      background: #f3effe;
+      border-radius: 40px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 30px 80px rgba(80,30,160,0.18);
+      position: relative;
+    }
+
+    /* ══════════════════════════
+       HEADER BANNER (code bg)
+    ══════════════════════════ */
+    .header-banner {
+      width: 100%;
+      height: 170px;
+      background: #0d1117;
+      position: relative;
+      flex-shrink: 0;
+      overflow: hidden;
+    }
+
+    /* Fake code lines */
+    .code-bg {
+      position: absolute;
+      inset: 0;
+      padding: 14px 14px 0 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      opacity: 0.85;
+    }
+    .code-line {
+      height: 11px;
+      border-radius: 3px;
+      background: linear-gradient(90deg, transparent 0%, rgba(255,255,255,0.06) 30%, transparent 100%);
+      position: relative;
+      overflow: hidden;
+    }
+    .code-line::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: inherit;
+    }
+
+    /* Colorful code text simulation */
+    .code-text {
+      position: absolute;
+      inset: 0;
+      padding: 10px 14px;
+      font-family: 'Courier New', monospace;
+      font-size: 9px;
+      line-height: 1.7;
+      color: #8b949e;
+      white-space: pre;
+      overflow: hidden;
+    }
+    .kw  { color: #ff7b72; }
+    .fn  { color: #d2a8ff; }
+    .str { color: #a5d6ff; }
+    .cm  { color: #8b949e; }
+    .num { color: #79c0ff; }
+    .var { color: #ffa657; }
+
+    /* Status bar on top of banner */
+    .status-bar {
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 14px 28px 0 28px;
+      z-index: 10;
+    }
+    .time { font-size: 15px; font-weight: 800; color: #fff; }
+    .status-icons { display: flex; gap: 6px; align-items: center; }
+
+    /* Top nav on banner */
+    .top-nav {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0 24px 14px 24px;
+      z-index: 10;
+    }
+    .nav-title { font-size: 18px; font-weight: 700; color: #fff; }
+    .dots-btn {
+      position: absolute;
+      right: 24px;
+      background: none; border: none; cursor: pointer;
+      color: #fff;
+      display: flex; align-items: center;
+    }
+
+    /* ══════════════════════════
+       AVATAR (overlapping banner)
+    ══════════════════════════ */
+    .avatar-wrap {
+      display: flex;
+      justify-content: center;
+      margin-top: -52px;
+      position: relative;
+      z-index: 20;
+      flex-shrink: 0;
+    }
+    .avatar-ring {
+      width: 104px; height: 104px;
+      border-radius: 50%;
+      border: 4px solid #f3effe;
+      overflow: hidden;
+      background: #888;
+    }
+    .avatar-placeholder {
+      width: 100%; height: 100%;
+      background: linear-gradient(160deg, #6b4f38 0%, #3d2a1a 100%);
+      display: flex; align-items: center; justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    /* Simple face illustration */
+    .avatar-placeholder svg { display: block; }
+
+    /* ══════════════════════════
+       SCROLL CONTENT
+    ══════════════════════════ */
+    .scroll-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 24px 110px 24px;
+      scrollbar-width: none;
+    }
+    .scroll-content::-webkit-scrollbar { display: none; }
+
+    /* User info */
+    .user-name {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      color: #111;
+      margin-bottom: 4px;
+    }
+    .user-role {
+      text-align: center;
+      font-size: 14px;
+      color: #aaa;
+      margin-bottom: 14px;
+    }
+    .user-bio {
+      text-align: center;
+      font-size: 13.5px;
+      color: #888;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    /* Contact icons */
+    .contact-row {
+      display: flex;
+      justify-content: center;
+      gap: 18px;
+      margin-bottom: 24px;
+    }
+    .contact-btn {
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      background: #ede8fc;
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      transition: background 0.15s;
+    }
+    .contact-btn:hover { background: #ddd4f7; }
+
+    /* Resume card */
+    .resume-card {
+      background: #3d22b0;
+      border-radius: 18px;
+      padding: 18px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 28px;
+      cursor: pointer;
+    }
+    .resume-left { display: flex; flex-direction: column; gap: 4px; }
+    .resume-title { font-size: 16px; font-weight: 800; color: #fff; }
+    .resume-file { font-size: 13px; color: rgba(255,255,255,0.65); }
+    .resume-dots { background: none; border: none; cursor: pointer; color: #fff; }
+
+    /* Skills section */
+    .section-title {
+      font-size: 18px;
+      font-weight: 800;
+      color: #111;
+      margin-bottom: 16px;
+    }
+
+    .skills-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .skill-card {
+      background: #ede8fc;
+      border-radius: 20px;
+      padding: 18px 10px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    /* Ring chart */
+    .ring-wrap {
+      position: relative;
+      width: 68px; height: 68px;
+    }
+    .ring-wrap svg {
+      transform: rotate(-90deg);
+    }
+    .ring-pct {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 800;
+      color: #111;
+    }
+
+    .skill-name {
+      font-size: 13px;
+      font-weight: 700;
+      color: #333;
+    }
+
+    /* ══════════════════════════
+       BOTTOM NAV
+    ══════════════════════════ */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      background: #fff;
+      border-top: 1px solid #ede8fc;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0 20px 0;
+      z-index: 30;
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      color: #bbb;
+      font-weight: 600;
+    }
+    .nav-item.active { color: #3d22b0; }
+
+    /* ── Page transition overlay ── */
+    .page-overlay {
+      position: fixed;
+      inset: 0;
+      background: #3d22b0;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 0.45s ease;
+    }
+    .page-overlay.fade-in { opacity: 1; pointer-events: all; }
+
+    /* ── Mobile: tela cheia sem bordas ── */
+    @media (max-width: 430px) {
+      body { align-items: flex-start; background: #f3effe; }
+      .phone { width: 100%; min-height: 100dvh; border-radius: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- HEADER BANNER -->
+  <div class="header-banner">
+    <!-- Code background text -->
+    <div class="code-text"><span class="cm">// DOCUMENT_ROOT][' config']</span>
+<span class="kw">function</span> <span class="fn">exYeta</span>(<span class="var">$hex2rgb</span>) {
+  <span class="var">$hex_str</span> = <span class="fn">preg_replace</span>(<span class="str">"/[^0-9A-Fa-f]/", ''</span>, <span class="var">$hex</span>);
+  <span class="var">$rgb_array</span> = [];
+  <span class="kw">if</span> (<span class="fn">strlen</span>(<span class="var">$hex_str</span>) == <span class="num">6</span>) {
+    <span class="var">$color_val</span> = <span class="fn">hexdec</span>(<span class="var">$hex_str</span>);
+    <span class="var">$rgb_array</span>[<span class="str">'red'</span>]   = <span class="num">0xFF</span> &amp; (<span class="var">$color_val</span> &gt;&gt; <span class="num">0x10</span>);
+    <span class="var">$rgb_array</span>[<span class="str">'green'</span>] = <span class="num">0xFF</span> &amp; (<span class="var">$color_val</span> &gt;&gt; <span class="num">0x8</span>);
+  } <span class="kw">else if</span> (<span class="fn">strlen</span>(<span class="var">$hex_str</span>) == <span class="num">3</span>) {
+    <span class="var">$rgb_array</span>[<span class="str">'red'</span>] = <span class="fn">hexdec</span>(<span class="fn">str_repeat</span>(<span class="fn">substr</span>(<span class="var">$hex_str</span>, <span class="num">0</span>, <span class="num">1</span>), <span class="num">2</span>));
+    <span class="cm">// Gets a proper hex string</span>
+  }
+  <span class="kw">return</span> <span class="var">$rgb_array</span>;
+}</pre></div>
+
+    <!-- Status bar -->
+    <div class="status-bar">
+      <span class="time">9:41</span>
+      <div class="status-icons">
+        <svg width="18" height="13" viewBox="0 0 18 13" fill="none">
+          <rect x="0" y="8" width="3" height="5" rx="1" fill="#fff"/>
+          <rect x="5" y="5" width="3" height="8" rx="1" fill="#fff"/>
+          <rect x="10" y="2" width="3" height="11" rx="1" fill="#fff"/>
+          <rect x="15" y="0" width="3" height="13" rx="1" fill="#fff"/>
+        </svg>
+        <svg width="17" height="13" viewBox="0 0 17 13" fill="none">
+          <path d="M8.5 10.5a1.5 1.5 0 1 1 0 3 1.5 1.5 0 0 1 0-3Z" fill="#fff"/>
+          <path d="M4.2 7.2a6.1 6.1 0 0 1 8.6 0" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+          <path d="M1 4a10.5 10.5 0 0 1 15 0" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <svg width="26" height="13" viewBox="0 0 26 13" fill="none">
+          <rect x="0.5" y="0.5" width="22" height="12" rx="3" stroke="#fff" stroke-width="1"/>
+          <rect x="2" y="2" width="17" height="9" rx="2" fill="#fff"/>
+          <path d="M23.5 4.5v4a2 2 0 0 0 0-4Z" fill="#fff"/>
+        </svg>
+      </div>
+    </div>
+
+    <!-- Top nav -->
+    <div class="top-nav">
+      <span class="nav-title">Conta</span>
+      <button class="dots-btn" aria-label="Mais opções">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff">
+          <circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- AVATAR -->
+  <div class="avatar-wrap">
+    <div class="avatar-ring">
+      <div class="avatar-placeholder">
+        <!-- Person illustration -->
+        <svg width="104" height="104" viewBox="0 0 104 104" fill="none">
+          <!-- background skin tone -->
+          <rect width="104" height="104" fill="#8B6040"/>
+          <!-- jacket/body -->
+          <path d="M10 104 Q20 72 52 68 Q84 72 94 104Z" fill="#2a3550"/>
+          <!-- neck -->
+          <rect x="44" y="52" width="16" height="20" rx="4" fill="#c8956a"/>
+          <!-- head -->
+          <ellipse cx="52" cy="44" rx="24" ry="26" fill="#c8956a"/>
+          <!-- beanie hat -->
+          <ellipse cx="52" cy="22" rx="24" ry="10" fill="#4a5568"/>
+          <rect x="28" y="20" width="48" height="10" rx="4" fill="#4a5568"/>
+          <rect x="26" y="27" width="52" height="6" rx="3" fill="#5a6578"/>
+          <!-- eyes -->
+          <ellipse cx="43" cy="44" rx="3.5" ry="4" fill="#2d1a0a"/>
+          <ellipse cx="61" cy="44" rx="3.5" ry="4" fill="#2d1a0a"/>
+          <!-- eye shine -->
+          <circle cx="44.5" cy="42.5" r="1.2" fill="#fff"/>
+          <circle cx="62.5" cy="42.5" r="1.2" fill="#fff"/>
+          <!-- nose -->
+          <path d="M50 50 Q52 54 54 50" stroke="#a0724a" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+          <!-- mouth -->
+          <path d="M45 56 Q52 61 59 56" stroke="#a0724a" stroke-width="1.8" fill="none" stroke-linecap="round"/>
+          <!-- ear -->
+          <ellipse cx="28" cy="46" rx="4" ry="6" fill="#c8956a"/>
+          <ellipse cx="76" cy="46" rx="4" ry="6" fill="#c8956a"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCROLL CONTENT -->
+  <div class="scroll-content">
+
+    <div class="user-name">Henry Kanwil</div>
+    <div class="user-role">Programador</div>
+    <p class="user-bio">Duis aute irure dolor in reprehenderit in<br>voluptate velit esse cillum dolore eu</p>
+
+    <!-- Contact icons -->
+    <div class="contact-row">
+      <button class="contact-btn" aria-label="Telefone">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07A19.5 19.5 0 0 1 4.69 12 19.79 19.79 0 0 1 1.61 3.4 2 2 0 0 1 3.6 1.21h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L7.91 8.82a16 16 0 0 0 6.29 6.29l.98-.87a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/>
+        </svg>
+      </button>
+      <button class="contact-btn" aria-label="E-mail">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+          <polyline points="22,6 12,13 2,6"/>
+        </svg>
+      </button>
+      <button class="contact-btn" aria-label="Localização">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+          <circle cx="12" cy="10" r="3"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Resume card -->
+    <div class="resume-card">
+      <div class="resume-left">
+        <div class="resume-title">Meu Currículo</div>
+        <div class="resume-file">david_curriculo.pdf</div>
+      </div>
+      <button class="resume-dots" aria-label="Opções">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff">
+          <circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Skills -->
+    <div class="section-title">Habilidades</div>
+    <div class="skills-grid">
+
+      <!-- PHP 86% orange -->
+      <div class="skill-card">
+        <div class="ring-wrap">
+          <svg width="68" height="68" viewBox="0 0 68 68">
+            <circle cx="34" cy="34" r="28" fill="none" stroke="#e5e0f5" stroke-width="6"/>
+            <circle cx="34" cy="34" r="28" fill="none" stroke="#f97316" stroke-width="6"
+              stroke-dasharray="175.9" stroke-dashoffset="24.6" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-pct">86%</div>
+        </div>
+        <div class="skill-name">PHP</div>
+      </div>
+
+      <!-- Java 48% green -->
+      <div class="skill-card">
+        <div class="ring-wrap">
+          <svg width="68" height="68" viewBox="0 0 68 68">
+            <circle cx="34" cy="34" r="28" fill="none" stroke="#e5e0f5" stroke-width="6"/>
+            <circle cx="34" cy="34" r="28" fill="none" stroke="#22c55e" stroke-width="6"
+              stroke-dasharray="175.9" stroke-dashoffset="91.5" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-pct">48%</div>
+        </div>
+        <div class="skill-name">Java</div>
+      </div>
+
+      <!-- MySQL 56% cyan -->
+      <div class="skill-card">
+        <div class="ring-wrap">
+          <svg width="68" height="68" viewBox="0 0 68 68">
+            <circle cx="34" cy="34" r="28" fill="none" stroke="#e5e0f5" stroke-width="6"/>
+            <circle cx="34" cy="34" r="28" fill="none" stroke="#06b6d4" stroke-width="6"
+              stroke-dasharray="175.9" stroke-dashoffset="77.4" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-pct">56%</div>
+        </div>
+        <div class="skill-name">MySQL</div>
+      </div>
+
+      <!-- React 34% pink -->
+      <div class="skill-card">
+        <div class="ring-wrap">
+          <svg width="68" height="68" viewBox="0 0 68 68">
+            <circle cx="34" cy="34" r="28" fill="none" stroke="#e5e0f5" stroke-width="6"/>
+            <circle cx="34" cy="34" r="28" fill="none" stroke="#ec4899" stroke-width="6"
+              stroke-dasharray="175.9" stroke-dashoffset="116.1" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-pct">34%</div>
+        </div>
+        <div class="skill-name">React N</div>
+      </div>
+
+      <!-- CSS 86% purple -->
+      <div class="skill-card">
+        <div class="ring-wrap">
+          <svg width="68" height="68" viewBox="0 0 68 68">
+            <circle cx="34" cy="34" r="28" fill="none" stroke="#e5e0f5" stroke-width="6"/>
+            <circle cx="34" cy="34" r="28" fill="none" stroke="#7c3aed" stroke-width="6"
+              stroke-dasharray="175.9" stroke-dashoffset="24.6" stroke-linecap="round"/>
+          </svg>
+          <div class="ring-pct">86%</div>
+        </div>
+        <div class="skill-name">CSS</div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item" onclick="navigate('dashboard.html')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      Início
+    </div>
+    <div class="nav-item" onclick="navigate('search.html')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      Busca
+    </div>
+    <div class="nav-item" onclick="navigate('search.html')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>
+      </svg>
+      Mensagens
+    </div>
+    <div class="nav-item active" onclick="navigate('profile.html')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      Conta
+    </div>
+  </div>
+
+</div>
+
+<!-- Overlay de transição -->
+<div class="page-overlay" id="pageOverlay"></div>
+
+<script>
+  function navigate(url) {
+    const overlay = document.getElementById('pageOverlay');
+    overlay.classList.add('fade-in');
+    setTimeout(() => { window.location.href = url; }, 480);
+  }
+</script>
+</body>
+</html>

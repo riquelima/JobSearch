@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dashboard - Vagas</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      background: #ddd6f0;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .phone {
+      width: 375px;
+      background: #f3effe;
+      border-radius: 40px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 30px 80px rgba(80,30,160,0.18);
+      position: relative;
+    }
+
+    /* ══════════════════════════════
+       HEADER (purple)
+    ══════════════════════════════ */
+    .header {
+      background: linear-gradient(160deg, #4a2dc8 0%, #3520a0 100%);
+      padding: 48px 24px 56px 24px;
+      position: relative;
+    }
+
+    .greeting { font-size: 13px; color: rgba(255,255,255,0.8); font-weight: 400; margin-bottom: 4px; }
+    .username { font-size: 22px; font-weight: 800; color: #fff; }
+
+    .avatar {
+      position: absolute;
+      top: 44px;
+      right: 24px;
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 2px solid rgba(255,255,255,0.4);
+      background: #888;
+    }
+    .avatar img { width: 100%; height: 100%; object-fit: cover; }
+
+    /* avatar placeholder (person silhouette) */
+    .avatar-placeholder {
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(135deg, #a0855a 0%, #7a5c38 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* ══════════════════════════════
+       SEARCH (overlapping header)
+    ══════════════════════════════ */
+    .search-wrap {
+      margin: -28px 20px 20px 20px;
+      position: relative;
+      z-index: 10;
+    }
+    .search-box {
+      width: 100%;
+      height: 52px;
+      border-radius: 30px;
+      border: none;
+      background: #fff;
+      box-shadow: 0 6px 20px rgba(61,34,176,0.13);
+      display: flex;
+      align-items: center;
+      padding: 0 20px;
+      gap: 10px;
+    }
+    .search-box input {
+      border: none;
+      outline: none;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      color: #bbb;
+      width: 100%;
+      background: transparent;
+    }
+
+    /* ══════════════════════════════
+       SCROLL CONTENT
+    ══════════════════════════════ */
+    .scroll-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 20px 100px 20px;
+      scrollbar-width: none;
+    }
+    .scroll-content::-webkit-scrollbar { display: none; }
+
+    /* ══════════════════════════════
+       STAT CARDS
+    ══════════════════════════════ */
+    .stat-row {
+      display: flex;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+
+    .stat-card {
+      flex: 1;
+      border-radius: 20px;
+      padding: 20px 18px;
+      position: relative;
+      overflow: hidden;
+      min-height: 120px;
+    }
+    .stat-card.purple { background: linear-gradient(140deg, #5236d4 0%, #3d22b0 100%); }
+    .stat-card.blue   { background: linear-gradient(140deg, #5bb8ff 0%, #38a0f0 100%); }
+
+    .stat-dots {
+      position: absolute;
+      top: 14px;
+      right: 14px;
+      display: grid;
+      grid-template-columns: repeat(3, 5px);
+      gap: 3px;
+    }
+    .stat-dots span {
+      width: 5px; height: 5px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.35);
+      display: block;
+    }
+
+    .stat-number {
+      font-size: 36px;
+      font-weight: 800;
+      color: #fff;
+      line-height: 1;
+      margin-bottom: 4px;
+    }
+    .stat-label {
+      font-size: 13px;
+      color: rgba(255,255,255,0.85);
+      font-weight: 600;
+    }
+
+    /* background icon */
+    .stat-bg-icon {
+      position: absolute;
+      bottom: -10px;
+      right: -6px;
+      opacity: 0.18;
+    }
+
+    /* ══════════════════════════════
+       SECTION TITLE
+    ══════════════════════════════ */
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
+      color: #111;
+      margin-bottom: 16px;
+    }
+
+    /* ══════════════════════════════
+       CATEGORIES
+    ══════════════════════════════ */
+    .categories { margin-bottom: 28px; }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .cat-item {
+      background: #fff;
+      border-radius: 16px;
+      width: 100%;
+      aspect-ratio: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 10px rgba(61,34,176,0.07);
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+    .cat-item:hover { transform: scale(0.96); }
+    .cat-item.active { background: #e8e0f9; }
+    .cat-item svg { color: #3d22b0; }
+
+    /* ══════════════════════════════
+       RECOMMENDED JOBS
+    ══════════════════════════════ */
+    .recommended { margin-bottom: 28px; }
+
+    .rec-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+    .rec-dots { display: flex; gap: 6px; align-items: center; }
+    .rec-dot { border-radius: 6px; background: #ccc; }
+    .rec-dot.active { background: #3d22b0; width: 20px; height: 6px; }
+    .rec-dot:not(.active) { width: 14px; height: 6px; }
+
+    .rec-scroll {
+      display: flex;
+      gap: 14px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      padding-bottom: 4px;
+    }
+    .rec-scroll::-webkit-scrollbar { display: none; }
+
+    .rec-card {
+      background: #fff;
+      border-radius: 20px;
+      padding: 18px;
+      min-width: 240px;
+      box-shadow: 0 4px 16px rgba(61,34,176,0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .rec-card-top { display: flex; align-items: center; gap: 14px; }
+
+    .rec-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: #222;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .rec-info .job-title { font-size: 15px; font-weight: 800; color: #111; }
+    .rec-info .job-location { font-size: 12px; color: #999; margin-top: 2px; }
+
+    .rec-salary {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #3d22b0;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    /* ══════════════════════════════
+       RECENT JOBS
+    ══════════════════════════════ */
+    .recent { margin-bottom: 10px; }
+
+    .recent-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .more-link { font-size: 14px; color: #3d22b0; font-weight: 700; cursor: pointer; }
+
+    .job-item {
+      background: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      box-shadow: 0 2px 12px rgba(61,34,176,0.06);
+    }
+
+    .job-logo {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      overflow: hidden;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .job-detail { flex: 1; }
+    .job-company { font-size: 12px; color: #aaa; margin-bottom: 2px; }
+    .job-name { font-size: 15px; font-weight: 800; color: #111; margin-bottom: 8px; }
+
+    .job-meta { display: flex; flex-direction: column; gap: 5px; }
+    .job-meta-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #555;
+    }
+    .job-meta-row.salary { color: #3d22b0; font-weight: 700; }
+
+    /* ══════════════════════════════
+       BOTTOM NAV
+    ══════════════════════════════ */
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      background: #fff;
+      border-top: 1px solid #ede8fc;
+      display: flex;
+      justify-content: space-around;
+      padding: 12px 0 20px 0;
+      z-index: 20;
+    }
+
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      cursor: pointer;
+      font-size: 11px;
+      color: #bbb;
+      font-weight: 600;
+    }
+    .nav-item.active { color: #3d22b0; }
+    .nav-item svg { display: block; }
+    /* ── Page transition overlay ── */
+    .page-overlay {
+      position: fixed;
+      inset: 0;
+      background: #3d22b0;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 0.45s ease;
+    }
+    .page-overlay.fade-in { opacity: 1; pointer-events: all; }
+
+    /* Cursor pointer nos cards e nav items */
+    .job-item { cursor: pointer; }
+    .rec-card { cursor: pointer; }
+    .nav-item { cursor: pointer; }
+
+    /* ── Mobile: tela cheia sem bordas ── */
+    @media (max-width: 430px) {
+      body { align-items: flex-start; background: #f3effe; }
+      .phone { width: 100%; min-height: 100dvh; border-radius: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="phone">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="greeting">Bom Dia</div>
+    <div class="username">Henry Kanwil</div>
+    <div class="avatar">
+      <div class="avatar-placeholder">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none">
+          <circle cx="16" cy="12" r="6" fill="rgba(255,255,255,0.7)"/>
+          <path d="M4 28c0-6.627 5.373-10 12-10s12 3.373 12 10" stroke="rgba(255,255,255,0.7)" stroke-width="2" fill="none"/>
+        </svg>
+      </div>
+    </div>
+  </div>
+
+  <!-- SEARCH -->
+  <div class="search-wrap">
+    <div class="search-box">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input type="text" placeholder="Buscar vaga aqui..." />
+    </div>
+  </div>
+
+  <!-- SCROLL CONTENT -->
+  <div class="scroll-content">
+
+    <!-- STAT CARDS -->
+    <div class="stat-row">
+      <!-- Jobs Applied -->
+      <div class="stat-card purple">
+        <div class="stat-dots">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+        <div class="stat-number">29</div>
+        <div class="stat-label">Vagas Aplicadas</div>
+        <div class="stat-bg-icon">
+          <svg width="90" height="90" viewBox="0 0 90 90" fill="none">
+            <circle cx="45" cy="45" r="44" stroke="white" stroke-width="2"/>
+            <path d="M25 45 L38 58 L65 30" stroke="white" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+      </div>
+      <!-- Interviews -->
+      <div class="stat-card blue">
+        <div class="stat-dots">
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+          <span></span><span></span><span></span>
+        </div>
+        <div class="stat-number">3</div>
+        <div class="stat-label">Entrevistas</div>
+        <div class="stat-bg-icon">
+          <svg width="90" height="90" viewBox="0 0 90 90" fill="none">
+            <circle cx="45" cy="45" r="44" stroke="white" stroke-width="2"/>
+            <text x="45" y="58" text-anchor="middle" font-size="38" fill="white" font-weight="800">?</text>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- CATEGORIES -->
+    <div class="categories">
+      <div class="section-title">Categorias</div>
+      <div class="cat-grid">
+        <!-- row 1 -->
+        <div class="cat-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/>
+          </svg>
+        </div>
+        <div class="cat-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+        </div>
+        <div class="cat-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/>
+          </svg>
+        </div>
+        <div class="cat-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/><line x1="4" y1="22" x2="4" y2="15"/>
+          </svg>
+        </div>
+        <!-- row 2 -->
+        <div class="cat-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/>
+          </svg>
+        </div>
+        <div class="cat-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+            <line x1="12" y1="12" x2="12" y2="16"/><line x1="10" y1="14" x2="14" y2="14"/>
+          </svg>
+        </div>
+        <div class="cat-item">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>
+          </svg>
+        </div>
+        <div class="cat-item active">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECOMMENDED JOBS -->
+    <div class="recommended">
+      <div class="rec-header">
+        <div class="section-title" style="margin-bottom:0">Vagas Recomendadas</div>
+        <div class="rec-dots">
+          <div class="rec-dot"></div>
+          <div class="rec-dot"></div>
+          <div class="rec-dot active"></div>
+        </div>
+      </div>
+      <div class="rec-scroll">
+        <!-- Card 1 -->
+        <div class="rec-card">
+          <div class="rec-card-top">
+            <div class="rec-logo">
+              <!-- dark logo placeholder -->
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="10" fill="#1a1a2e"/>
+                <circle cx="18" cy="18" r="10" fill="none" stroke="#00d4aa" stroke-width="3"/>
+                <circle cx="18" cy="18" r="5" fill="#00d4aa"/>
+              </svg>
+            </div>
+            <div class="rec-info">
+              <div class="job-title">Engenheiro de Software</div>
+              <div class="job-location">Jacarta, Indonésia</div>
+            </div>
+          </div>
+          <div class="rec-salary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+            R$ 3.000 – R$ 6.000
+          </div>
+        </div>
+        <!-- Card 2 (partial) -->
+        <div class="rec-card">
+          <div class="rec-card-top">
+            <div class="rec-logo" style="background:#e8e0f9">
+              <svg width="36" height="36" viewBox="0 0 36 36" fill="none">
+                <rect width="36" height="36" rx="10" fill="#f97316"/>
+                <circle cx="18" cy="14" r="6" fill="#fff"/>
+                <circle cx="18" cy="14" r="3" fill="#f97316"/>
+              </svg>
+            </div>
+            <div class="rec-info">
+              <div class="job-title">Designer UX/UI</div>
+              <div class="job-location">São Paulo, Brasil</div>
+            </div>
+          </div>
+          <div class="rec-salary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+            </svg>
+            R$ 4.000 – R$ 8.000
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RECENT JOBS -->
+    <div class="recent">
+      <div class="recent-header">
+        <div class="section-title" style="margin-bottom:0">Vagas Recentes</div>
+        <span class="more-link">Mais</span>
+      </div>
+
+        <!-- Job 1 -->
+      <div class="job-item" onclick="navigate('job-detail.html')">
+        <div class="job-logo">
+          <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+            <rect width="52" height="52" rx="14" fill="#ff5722"/>
+            <circle cx="26" cy="22" r="8" fill="#fff" opacity="0.9"/>
+            <circle cx="26" cy="22" r="4" fill="#ff5722"/>
+            <circle cx="26" cy="22" r="1.5" fill="#fff"/>
+          </svg>
+        </div>
+        <div class="job-detail">
+          <div class="job-company">Highspeed Studios</div>
+          <div class="job-name">Engenheiro de Software Jr.</div>
+          <div class="job-meta">
+            <div class="job-meta-row salary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+              R$ 3.000 – R$ 6.000
+            </div>
+            <div class="job-meta-row">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+              </svg>
+              Jacarta, Indonésia
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Job 2 -->
+      <div class="job-item" onclick="navigate('job-detail.html')">
+        <div class="job-logo">
+          <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+            <rect width="52" height="52" rx="14" fill="#7c3aed"/>
+            <circle cx="26" cy="26" r="12" fill="none" stroke="rgba(255,255,255,0.5)" stroke-width="2"/>
+            <circle cx="26" cy="26" r="6" fill="rgba(255,255,255,0.9)"/>
+            <circle cx="26" cy="26" r="2" fill="#7c3aed"/>
+          </svg>
+        </div>
+        <div class="job-detail">
+          <div class="job-company">Lunar Djaja Corp.</div>
+          <div class="job-name">Engenheiro de Banco de Dados</div>
+          <div class="job-meta">
+            <div class="job-meta-row salary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+              R$ 3.000 – R$ 6.000
+            </div>
+            <div class="job-meta-row">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+              </svg>
+              Londres, Reino Unido
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Job 3 -->
+      <div class="job-item" onclick="navigate('job-detail.html')">
+        <div class="job-logo">
+          <svg width="52" height="52" viewBox="0 0 52 52" fill="none">
+            <rect width="52" height="52" rx="14" fill="#374151"/>
+            <circle cx="26" cy="26" r="12" fill="none" stroke="rgba(255,255,255,0.3)" stroke-width="2"/>
+            <circle cx="26" cy="26" r="5" fill="rgba(255,255,255,0.8)"/>
+            <circle cx="26" cy="26" r="2" fill="#374151"/>
+          </svg>
+        </div>
+        <div class="job-detail">
+          <div class="job-company">Darkseer Studios</div>
+          <div class="job-name">Engenheiro de Software Sr.</div>
+          <div class="job-meta">
+            <div class="job-meta-row salary">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="1" x2="12" y2="23"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+              </svg>
+              R$ 3.000 – R$ 6.000
+            </div>
+            <div class="job-meta-row">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#999" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/>
+              </svg>
+              Medan, Indonésia
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div><!-- end scroll-content -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="nav-item active" onclick="navigate('dashboard.html')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/>
+      </svg>
+      Início
+    </div>
+    <div class="nav-item" onclick="navigate('search.html')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      Busca
+    </div>
+    <div class="nav-item" onclick="navigate('search.html')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      Entrevistas
+    </div>
+    <div class="nav-item" onclick="navigate('profile.html')">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#bbb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      Conta
+    </div>
+  </div>
+
+</div>
+
+<!-- Overlay de transição -->
+<div class="page-overlay" id="pageOverlay"></div>
+
+<script>
+  function navigate(url) {
+    const overlay = document.getElementById('pageOverlay');
+    overlay.classList.add('fade-in');
+    setTimeout(() => { window.location.href = url; }, 480);
+  }
+</script>
+</body>
+</html>

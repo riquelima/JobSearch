@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Login - Empresa</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #ddd6f0;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .phone {
+      width: 375px;
+      min-height: 812px;
+      background: #f3effe;
+      border-radius: 40px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 30px 80px rgba(80,30,160,0.18);
+    }
+
+
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      padding: 18px 24px 12px 24px;
+    }
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #fff;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      flex-shrink: 0;
+      position: absolute;
+      left: 24px;
+    }
+    .header-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111;
+      text-align: center;
+    }
+
+    /* ── Content ── */
+    .content {
+      flex: 1;
+      padding: 10px 28px 36px 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .sign-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #111;
+      margin-bottom: 8px;
+    }
+
+    .sign-sub {
+      font-size: 14px;
+      color: #888;
+      font-weight: 400;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    /* ── Inputs ── */
+    .input-group {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .input-field {
+      width: 100%;
+      height: 58px;
+      border-radius: 30px;
+      border: 2px solid #3d22b0;
+      background: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      color: #222;
+      padding: 0 52px 0 22px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-field::placeholder { color: #bbb; }
+    .input-field:focus { border-color: #3d22b0; }
+
+    .input-field.unfocused {
+      border-color: #e0d9f5;
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      color: #3d22b0;
+    }
+
+    /* ── Login button ── */
+    .btn-login {
+      width: 100%;
+      height: 58px;
+      border-radius: 30px;
+      background: #3d22b0;
+      border: none;
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      margin-top: 10px;
+      margin-bottom: 20px;
+      transition: opacity 0.2s, transform 0.15s;
+    }
+    .btn-login:hover { opacity: 0.9; }
+    .btn-login:active { transform: scale(0.97); }
+
+    /* ── Page transition overlay ── */
+    .page-overlay {
+      position: fixed;
+      inset: 0;
+      background: #3d22b0;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 0.45s ease;
+    }
+    .page-overlay.fade-in {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ── Forgot password ── */
+    .forgot {
+      text-align: left;
+      font-size: 13.5px;
+      color: #888;
+      margin-bottom: 28px;
+    }
+    .forgot a {
+      color: #3d22b0;
+      font-weight: 700;
+      text-decoration: underline;
+    }
+
+    /* ── Or sign in with ── */
+    .or-text {
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 20px;
+    }
+
+    /* ── Social buttons ── */
+    .social-row {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .social-btn {
+      flex: 1;
+      height: 58px;
+      border-radius: 16px;
+      background: #fff;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07);
+      transition: box-shadow 0.2s;
+    }
+    .social-btn:hover { box-shadow: 0 4px 18px rgba(0,0,0,0.12); }
+
+    /* ── Create account ── */
+    .btn-create {
+      width: 100%;
+      height: 58px;
+      border-radius: 30px;
+      background: #e2d9f7;
+      border: none;
+      color: #3d22b0;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-create:hover { background: #d0c4f0; }
+
+    /* ── Mobile: tela cheia sem bordas ── */
+    @media (max-width: 430px) {
+      body { align-items: flex-start; background: #f3effe; }
+      .phone { width: 100%; min-height: 100dvh; border-radius: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="phone">
+
+
+
+  <!-- Header -->
+  <div class="header">
+    <button class="back-btn" aria-label="Voltar" onclick="navigate('onboarding.html')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+    <span class="header-title">Login</span>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <h1 class="sign-title">Entrar</h1>
+    <p class="sign-sub">Por favor, entre na sua conta<br>cadastrada</p>
+
+    <!-- Username -->
+    <div class="input-group">
+      <input class="input-field" type="email" placeholder="E-mail" id="emailInput" />
+    </div>
+
+    <!-- Password -->
+    <div class="input-group">
+      <input class="input-field unfocused" type="password" placeholder="Senha" id="passInput" />
+      <button class="eye-btn" onclick="togglePass()" aria-label="Mostrar senha">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Login button -->
+    <button class="btn-login" id="btnLogin" onclick="handleLogin()">ENTRAR</button>
+
+    <!-- Forgot -->
+    <p class="forgot">Esqueceu sua senha? <a href="#">Redefina aqui</a></p>
+
+    <!-- Or -->
+    <p class="or-text">Ou entre com</p>
+
+    <!-- Social -->
+    <div class="social-row">
+      <!-- Google -->
+      <button class="social-btn" aria-label="Entrar com Google">
+        <svg width="28" height="28" viewBox="0 0 48 48">
+          <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
+          <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
+          <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
+          <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
+        </svg>
+      </button>
+      <!-- Facebook -->
+      <button class="social-btn" aria-label="Entrar com Facebook">
+        <svg width="28" height="28" viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="24" fill="#1877F2"/>
+          <path fill="#fff" d="M33 24h-6v18h-6V24h-4v-6h4v-3.5C21 10.6 23.6 9 27 9c1.4 0 2.9.1 4.3.3V15h-3c-1.4 0-1.3.7-1.3 1.5V18h4.5l-.5 6z"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Create account -->
+    <button class="btn-create" onclick="navigate('register.html')">CRIAR CONTA</button>
+  </div>
+
+</div>
+
+<!-- Overlay de transição -->
+<div class="page-overlay" id="pageOverlay"></div>
+
+<script>
+  function togglePass() {
+    const p = document.getElementById('passInput');
+    p.type = p.type === 'password' ? 'text' : 'password';
+  }
+
+  function navigate(url) {
+    const overlay = document.getElementById('pageOverlay');
+    overlay.classList.add('fade-in');
+    setTimeout(() => { window.location.href = url; }, 480);
+  }
+
+  function handleLogin() {
+    const overlay = document.getElementById('pageOverlay');
+    overlay.classList.add('fade-in');
+    setTimeout(() => {
+      window.location.href = 'dashboard.html';
+    }, 480);
+  }
+</script>
+</body>
+</html>

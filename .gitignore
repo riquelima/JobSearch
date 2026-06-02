@@ -1,0 +1,20 @@
+# Dependências Node (não usadas, mas por precaução)
+node_modules/
+
+# Vercel cache local
+.vercel/
+
+# Sistema operacional
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Editores
+.vscode/
+.idea/
+*.suo
+*.user
+
+# Logs
+*.log
+npm-debug.log*

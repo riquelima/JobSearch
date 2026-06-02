@@ -1,0 +1,376 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cadastro - JobSearch</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Supabase SDK -->
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: #ddd6f0;
+      font-family: 'Nunito', sans-serif;
+    }
+
+    .phone {
+      width: 375px;
+      min-height: 812px;
+      background: #f3effe;
+      border-radius: 40px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 30px 80px rgba(80,30,160,0.18);
+    }
+
+
+
+    /* ── Header ── */
+    .header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 18px 24px 12px 24px;
+    }
+    .back-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: #fff;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+      flex-shrink: 0;
+    }
+    .header-title {
+      font-size: 18px;
+      font-weight: 700;
+      color: #111;
+    }
+
+    /* ── Content ── */
+    .content {
+      flex: 1;
+      padding: 10px 28px 36px 28px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .page-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #111;
+      margin-bottom: 8px;
+    }
+
+    .page-sub {
+      font-size: 14px;
+      color: #888;
+      font-weight: 400;
+      margin-bottom: 30px;
+      line-height: 1.5;
+    }
+
+    /* ── Inputs ── */
+    .input-group {
+      position: relative;
+      margin-bottom: 18px;
+    }
+
+    .input-field {
+      width: 100%;
+      height: 58px;
+      border-radius: 30px;
+      border: 2px solid #e0d9f5;
+      background: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      color: #222;
+      padding: 0 52px 0 22px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .input-field::placeholder { color: #bbb; }
+    .input-field:focus { border-color: #3d22b0; }
+    .input-field.active { border-color: #3d22b0; }
+
+    .eye-btn {
+      position: absolute;
+      right: 18px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      color: #3d22b0;
+    }
+
+    /* ── Sign Up button ── */
+    .btn-signup {
+      width: 100%;
+      height: 58px;
+      border-radius: 30px;
+      background: #3d22b0;
+      border: none;
+      color: #fff;
+      font-family: 'Nunito', sans-serif;
+      font-size: 15px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      margin-top: 10px;
+      margin-bottom: 16px;
+      transition: opacity 0.2s, transform 0.15s;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+    .btn-signup:hover { opacity: 0.9; }
+    .btn-signup:active { transform: scale(0.97); }
+    .btn-signup:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    /* ── Spinner ── */
+    .spinner {
+      width: 18px;
+      height: 18px;
+      border: 2.5px solid rgba(255,255,255,0.4);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      display: none;
+    }
+    .btn-signup.loading .spinner { display: block; }
+    .btn-signup.loading .btn-text { opacity: 0.7; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ── Error / Success message ── */
+    .msg-box {
+      border-radius: 14px;
+      padding: 12px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin-bottom: 14px;
+      display: none;
+      line-height: 1.4;
+    }
+    .msg-box.error   { background: #fde8e8; color: #c0392b; display: block; }
+    .msg-box.success { background: #e8f8f0; color: #1a7a4a; display: block; }
+
+    /* ── Page transition overlay ── */
+    .page-overlay {
+      position: fixed;
+      inset: 0;
+      background: #3d22b0;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 9999;
+      transition: opacity 0.45s ease;
+    }
+    .page-overlay.fade-in {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    /* ── Terms ── */
+    .terms-text {
+      font-size: 13px;
+      color: #888;
+      line-height: 1.6;
+      margin-bottom: 36px;
+    }
+    .terms-text a {
+      color: #3d22b0;
+      font-weight: 700;
+      text-decoration: none;
+    }
+
+    /* ── Already have account ── */
+    .already {
+      text-align: center;
+      font-size: 14px;
+      color: #666;
+      margin-bottom: 16px;
+    }
+
+    /* ── Login button ── */
+    .btn-login {
+      width: 100%;
+      height: 58px;
+      border-radius: 30px;
+      background: #e2d9f7;
+      border: none;
+      color: #3d22b0;
+      font-family: 'Nunito', sans-serif;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    .btn-login:hover { background: #d0c4f0; }
+
+    /* ── Mobile: tela cheia sem bordas ── */
+    @media (max-width: 430px) {
+      body { align-items: flex-start; background: #f3effe; }
+      .phone { width: 100%; min-height: 100dvh; border-radius: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+<div class="phone">
+
+
+
+  <!-- Header -->
+  <div class="header">
+    <button class="back-btn" aria-label="Voltar" onclick="navigateTo('login.html')">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#444" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+        <polyline points="15 18 9 12 15 6"/>
+      </svg>
+    </button>
+    <span class="header-title">Empresa</span>
+  </div>
+
+  <!-- Content -->
+  <div class="content">
+    <h1 class="page-title">Criar uma Conta</h1>
+    <p class="page-sub">Por favor, preencha o formulário de cadastro abaixo</p>
+
+    <!-- Mensagem de feedback -->
+    <div class="msg-box" id="msgBox"></div>
+
+    <!-- Nome -->
+    <div class="input-group">
+      <input class="input-field" type="text" id="nomeInput" placeholder="Nome completo" />
+    </div>
+
+    <!-- E-mail -->
+    <div class="input-group">
+      <input class="input-field" type="email" id="emailInput" placeholder="E-mail" />
+    </div>
+
+    <!-- Senha -->
+    <div class="input-group">
+      <input class="input-field" type="password" placeholder="Senha" id="passInput" />
+      <button class="eye-btn" onclick="togglePass()" aria-label="Mostrar senha">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#3d22b0" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/>
+          <circle cx="12" cy="12" r="3"/>
+        </svg>
+      </button>
+    </div>
+
+    <!-- Sign Up button -->
+    <button class="btn-signup" id="btnCadastrar" onclick="handleCadastro()">
+      <div class="spinner"></div>
+      <span class="btn-text">CADASTRAR</span>
+    </button>
+
+    <!-- Terms -->
+    <p class="terms-text">
+      Ao tocar em "Cadastrar" você aceita nossos <a href="#">termos</a><br>e <a href="#">condições</a>
+    </p>
+
+    <!-- Already have account -->
+    <p class="already">Já tem uma conta?</p>
+
+    <!-- Login button -->
+    <button class="btn-login" onclick="navigateTo('login.html')">ENTRAR</button>
+  </div>
+
+</div>
+
+<!-- Overlay de transição -->
+<div class="page-overlay" id="pageOverlay"></div>
+
+<script>
+  // ─────────────────────────────────────────
+  // ⚠️ SUBSTITUA pelas suas credenciais do Supabase
+  // Acesse: supabase.com → seu projeto → Settings → API
+  // ─────────────────────────────────────────
+  const SUPABASE_URL  = 'https://eqdoarmzaskxafeyfkxb.supabase.co';
+  const SUPABASE_ANON = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVxZG9hcm16YXNreGFmZXlma3hiIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODAzNTE4NzgsImV4cCI6MjA5NTkyNzg3OH0.wCSJapP1m5YR5eGMxzabaCnixDzw17n-EVuVqrlPFog';
+
+  const { createClient } = supabase;
+  const db = createClient(SUPABASE_URL, SUPABASE_ANON);
+
+  // ── Mostrar/ocultar senha ──
+  function togglePass() {
+    const p = document.getElementById('passInput');
+    p.type = p.type === 'password' ? 'text' : 'password';
+  }
+
+  // ── Exibir mensagem de feedback ──
+  function showMsg(texto, tipo) {
+    const box = document.getElementById('msgBox');
+    box.textContent = texto;
+    box.className = 'msg-box ' + tipo;
+  }
+
+  // ── Transição suave para outra página ──
+  function navigateTo(url) {
+    const overlay = document.getElementById('pageOverlay');
+    overlay.classList.add('fade-in');
+    setTimeout(() => { window.location.href = url; }, 480);
+  }
+
+  // ── Cadastro com Supabase Auth ──
+  async function handleCadastro() {
+    const nome  = document.getElementById('nomeInput').value.trim();
+    const email = document.getElementById('emailInput').value.trim();
+    const senha = document.getElementById('passInput').value;
+    const btn   = document.getElementById('btnCadastrar');
+
+    // Validações básicas
+    if (!nome)  return showMsg('Por favor, informe seu nome.', 'error');
+    if (!email) return showMsg('Por favor, informe seu e-mail.', 'error');
+    if (senha.length < 6) return showMsg('A senha deve ter pelo menos 6 caracteres.', 'error');
+
+    // Estado de loading
+    btn.classList.add('loading');
+    btn.disabled = true;
+    document.getElementById('msgBox').className = 'msg-box';
+
+    try {
+      // 1. Criar conta no Supabase Auth
+      const { data, error } = await db.auth.signUp({
+        email,
+        password: senha,
+        options: {
+          data: { nome }   // salvo em user_metadata
+        }
+      });
+
+      if (error) throw error;
+
+      // 2. Sucesso → animar e ir ao dashboard
+      showMsg('Conta criada com sucesso! Entrando...', 'success');
+      setTimeout(() => navigateTo('dashboard.html'), 900);
+
+    } catch (err) {
+      // Traduzir erros comuns do Supabase
+      let msg = 'Ocorreu um erro. Tente novamente.';
+      if (err.message.includes('already registered')) msg = 'Este e-mail já está cadastrado.';
+      if (err.message.includes('invalid email'))      msg = 'E-mail inválido.';
+      if (err.message.includes('Password'))           msg = 'Senha fraca. Use pelo menos 6 caracteres.';
+      showMsg(msg, 'error');
+      btn.classList.remove('loading');
+      btn.disabled = false;
+    }
+  }
+</script>
+</body>
+</html>
